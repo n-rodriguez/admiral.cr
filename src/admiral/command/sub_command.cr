@@ -95,18 +95,21 @@ abstract class Admiral::Command
   # $ ./hello city
   # Hello Denver
   # ```
-  macro register_sub_command(command, type = nil, *, description = nil, short = nil)
+  macro register_sub_command(command, type = nil, description = nil, short = nil)
     {%
       name = command.is_a?(TypeDeclaration) ? command.var.stringify : command.id.stringify
       type = command.is_a?(TypeDeclaration) ? command.type : type
+      # Normalize `short` like `define_flag` does, so a bare identifier
+      # (`short: c`) and a string literal (`short: "c"`) behave identically.
+      short_name = short == nil ? nil : short.id.stringify
 
       SubCommands::SPECS[name] = {
         type:        type,
         description: {
-          name + (short ? ", #{short.id}" : ""),
+          name + (short_name ? ", #{short_name.id}" : ""),
           description,
         },
-        short: short,
+        short: short_name,
       }
     %}
   end

@@ -111,13 +111,16 @@ abstract class Admiral::Command
       end
 
       private def raise_extra_flags!(command)
-        last_index = (command.@argv.index(&.== "--") || 0) - 1
+        # Everything up to a `--` separator (or the whole list when there is
+        # none) is the option region; anything flag-shaped left there is
+        # undefined since defined flags have already been consumed.
+        last_index = (command.@argv.index(&.== "--") || command.@argv.size) - 1
         return self if last_index < 0
         undefined_flags = [] of String
         command.@argv[0..last_index].each do |arg|
           if SubCommands.locate(arg)
             break
-          elsif arg.starts_with? "-"
+          elsif arg.starts_with?("-") && !(arg =~ /^-\.?\d/)
             undefined_flags << arg.split("=")[0]
           end
         end

@@ -15,7 +15,10 @@ abstract class Admiral::Command
   def self.expand_short_flags(argv : Admiral::ArgumentList)
     Admiral::ArgumentList.new.tap do |args|
       argv.each do |arg|
-        if arg =~ /^-\w+/
+        # Only expand clusters of short flags (a single dash followed by a
+        # letter, e.g. `-abc`). A dash followed by a digit is a negative number
+        # value/argument, not a flag cluster, and must be left intact.
+        if arg =~ /^-[a-zA-Z]/
           flags_with_value = arg.split("=", 2)
           flags = flags_with_value[0][1..-1].chars.map(&.to_s)
           if value = flags_with_value[1]?

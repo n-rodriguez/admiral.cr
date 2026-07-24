@@ -67,7 +67,9 @@ abstract class Admiral::Command
       def value_from_spec(command : ::Admiral::Command, *, arg : String, type, default, is_required : Bool)
         pos_only = false
         index = 0
-        while command.@argv[index]?.to_s.starts_with?("-") && !pos_only
+        # Skip flags and the `--` separator to reach the next positional, but not
+        # negative numbers (a dash followed by a digit), which are real values.
+        while (token = command.@argv[index]?) && token.to_s.starts_with?("-") && !(token.to_s =~ /^-\.?\d/) && !pos_only
           index += 1
           pos_only = command.@argv[index]? == "--"
         end
@@ -209,6 +211,18 @@ abstract class Admiral::Command
     {%
       var = attr.is_a?(TypeDeclaration) ? attr.var : attr.id
       type = attr.is_a?(TypeDeclaration) ? attr.type : String
+
+      # Enforce the documented invariant: positional arguments are consumed in
+      # declaration order, so a required argument declared after an optional one
+      # would silently steal the optional's value. Fail at compile time instead.
+      if required
+        Arguments::SPECS.each do |existing_name, existing_spec|
+          if !existing_spec[:is_required]
+            raise "define_argument #{var.id}: a required argument cannot be defined after the optional argument '#{existing_name.id}'"
+          end
+        end
+      end
+
       Arguments::SPECS[var.id.stringify] = {
         type:        type.stringify,
         description: {

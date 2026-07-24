@@ -1,8 +1,8 @@
 # Admiral.cr
-[![Build Status](https://travis-ci.org/jwaldrip/admiral.cr.svg?branch=master)](https://travis-ci.org/jwaldrip/admiral.cr)
+[![CI](https://github.com/n-rodriguez/admiral.cr/actions/workflows/ci.yml/badge.svg)](https://github.com/n-rodriguez/admiral.cr/actions/workflows/ci.yml)
 [![Crystal Docs](https://img.shields.io/badge/Crystal-Docs-8A2BE2.svg)](https://jwaldrip.github.com/admiral.cr)
 
-:star: Work's with Crystal 1.0.0 and with support back to 0.34.0
+:star: Works with Crystal 1.x, with support back to 0.36.0
 
 A robust DSL for writing command line interfaces written in [Crystal](https://crystal-lang.org).
 
@@ -208,7 +208,7 @@ class Hello < Admiral::Command
   end
 end
 
-HelloWorld.run
+Hello.run
 ```
 
 ```sh
@@ -322,7 +322,7 @@ class Hello < Admiral::Command
   end
 end
 
-HelloWorld.run
+Hello.run
 ```
 
 ```sh
