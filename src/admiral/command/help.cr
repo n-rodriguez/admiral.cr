@@ -1,7 +1,7 @@
 abstract class Admiral::Command
   private macro inherited
     HELP = {
-      "description" => ""
+      "description" => "",
     }
 
     protected def self.left_col_len
@@ -126,7 +126,7 @@ abstract class Admiral::Command
 
   # Adds a help to the command.
   #
-  # ```crystal
+  # ```
   # # hello.cr
   # class Hello < Admiral::Command
   #   define_help description: "A command that says hello"
@@ -156,7 +156,7 @@ abstract class Admiral::Command
   # ### Custom Help
   # You can also generate your own custom help text.
   #
-  # ```crystal
+  # ```
   # # hello.cr
   # class Hello < Admiral::Command
   #   define_help custom: "This is the help for my command"

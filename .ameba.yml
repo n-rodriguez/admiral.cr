@@ -1,0 +1,8 @@
+# Lint src and spec only. The DSL macros (`define_flag foo : Type`, etc.) read as
+# useless typed-variable assignments to ameba, which does not expand macros, so
+# the demo/fixture files that exercise the DSL are excluded to avoid false
+# `Lint/UselessAssign` positives.
+Globs:
+  - src/**/*.cr
+  - spec/**/*.cr
+  - "!spec/fixtures/**/*.cr"

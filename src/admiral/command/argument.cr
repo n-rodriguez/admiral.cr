@@ -16,8 +16,7 @@ abstract class Admiral::Command
         type: String,
         description: Tuple(String, String?),
         default: String,
-        is_required: Bool
-      )
+        is_required: Bool)
 
       delegate :[], :each, to: @__rest__
       @__rest__ : Array(String) = [] of String
@@ -117,7 +116,7 @@ abstract class Admiral::Command
   # ### Simple Arguments
   # Simple arguments are denoted only by a name and will compile to returning a `String | Nil`.
   #
-  # ```crystal
+  # ```
   # # hello.cr
   # class Hello < Admiral::Command
   #   define_argument planet
@@ -143,7 +142,7 @@ abstract class Admiral::Command
   # calling `arguments.arg_name`. By default arguments are not required and will return a
   # `Union` including the type and `Nil`.
   #
-  # ```crystal
+  # ```
   # # hello_world.cr
   # class HelloWorld < Admiral::Command
   #   define_argument number_of_greetings : UInt32, default: 1_u32
@@ -186,7 +185,7 @@ abstract class Admiral::Command
   # `#initialize(value : ::Admiral::StringValue)`.
   #
   # ### Additional Argument Options
-  # ```crystal
+  # ```
   # # hello_world.cr
   # class HelloWorld < Admiral::Command
   #   define_argument number_of_greetings : UInt32,

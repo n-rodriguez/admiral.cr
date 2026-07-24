@@ -1,7 +1,7 @@
 abstract class Admiral::Command
   # Defines a version for the command.
   #
-  # ```crystal
+  # ```
   # # hello.cr
   # class Hello < Admiral::Command
   #   define_version "1.0.0"

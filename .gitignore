@@ -1,1 +1,13 @@
+# Ignore generated data
+/docs/
+/lib/
+
+# Ignore all bin files
+/bin/*
+!/bin/.keep
+
+# Ignore MacOS files
+.DS_Store
+
+# Ignore shard lock
 shard.lock

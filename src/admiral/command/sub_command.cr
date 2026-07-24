@@ -19,8 +19,7 @@ abstract class Admiral::Command
       SPECS = {} of String => NamedTuple(
         type: Admiral::Command.class,
         description: Tuple(String, String?),
-        short: String?
-      )
+        short: String?)
 
       macro finished
         def locate
@@ -63,7 +62,7 @@ abstract class Admiral::Command
 
   # Registers a subcommand.
   #
-  # ```crystal
+  # ```
   # # hello.cr
   # class Hello < Admiral::Command
   #   class Planetary < Admiral::Command

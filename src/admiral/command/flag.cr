@@ -15,8 +15,7 @@ abstract class Admiral::Command
         description: Tuple(String, String?),
         short: String?,
         long: String,
-        is_required: Bool
-      )
+        is_required: Bool)
       DESCRIPTIONS = {} of String => String
 
       macro finished
@@ -158,7 +157,7 @@ abstract class Admiral::Command
   # ### Simple Flags
   # Simple flags are denoted only by a name and will compile to returning a `String | Nil`.
   #
-  # ```crystal
+  # ```
   # # hello_world.cr
   # class HelloWorld < Admiral::Command
   #   define_flag planet
@@ -184,7 +183,7 @@ abstract class Admiral::Command
   # calling `flags.flag_name`. By default flags are not required and will return a
   # `Union` including the type and `Nil`.
   #
-  # ```crystal
+  # ```
   # # hello_world.cr
   # class HelloWorld < Admiral::Command
   #   define_flag number_of_greetings : UInt32, default: 1_u32, long: times
@@ -231,7 +230,7 @@ abstract class Admiral::Command
   # example with a defined flag with `Array(String)` would return an array of `String`
   # values when calling the flag.
   #
-  # ```crystal
+  # ```
   # # hello_world.cr
   # class HelloWorld < Admiral::Command
   #   define_flag citizens : Array(String), long: citizen
@@ -254,7 +253,7 @@ abstract class Admiral::Command
   # ```
   #
   # ### Additional Flag Options
-  # ```crystal
+  # ```
   # # hello_world.cr
   # class HelloWorld < Admiral::Command
   #   define_flag number_of_greetings : UInt32,
