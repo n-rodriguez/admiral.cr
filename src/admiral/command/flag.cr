@@ -156,6 +156,13 @@ abstract class Admiral::Command
 
     private def validate_flags!
       flags.validate!(self)
+      # POSIX: `--` ends option parsing and is itself consumed. Validation has
+      # already used it to bound the option region, so drop it now — otherwise
+      # it leaks into `arguments.rest` and into any forwarded command line.
+      # Only the first one is a separator; later ones are plain operands.
+      if index = @argv.index(&.== "--")
+        @argv.delete_at index
+      end
     end
   end
 

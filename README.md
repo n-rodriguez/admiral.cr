@@ -229,6 +229,10 @@ $ ./wrapper staging --profile web --progress plain
 Defined flags are still parsed and consumed as usual; only the error on the
 leftovers is suppressed, so those leftovers reach `arguments.rest`.
 
+As per POSIX convention, the first `--` ends option parsing and is itself
+consumed: it never appears in `arguments.rest`, so it does not leak into a
+forwarded command line. Any later `--` is a plain operand and is kept.
+
 **The opt-in is per class.** Nested types are not inherited, so opting a parent
 command in does not opt its sub-commands in — declare it again in each command
 that needs it.
