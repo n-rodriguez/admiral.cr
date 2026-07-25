@@ -192,6 +192,58 @@ HelloWorld.run
 | `short`          | The short version of the flag ex: `short: t` for `-t`.
 | `required`       | Denotes if a flag is required. Required flags without a default value will raise an error when not specified at command invocation.
 
+### Undefined Flags
+By default, a flag-shaped token that no `define_flag` claims raises an error:
+
+```sh
+$ ./hello_world --typo
+The following flag is not defined: --typo
+```
+
+A command that wraps another binary needs the opposite behaviour: unknown flags
+must survive parsing so they can be forwarded verbatim. Declare
+`allow_undefined_flags` to opt that command in.
+
+```crystal
+# wrapper.cr
+class Wrapper < Admiral::Command
+  allow_undefined_flags
+
+  define_flag config : String, default: "wrapper.yml"
+  define_argument environment : String, required: true
+
+  def run
+    # `arguments.rest` holds every unrecognised token, in original order.
+    Process.run("docker", arguments.rest, output: :inherit)
+  end
+end
+
+Wrapper.run
+```
+
+```sh
+$ crystal build ./wrapper.cr
+$ ./wrapper staging --profile web --progress plain
+```
+
+Defined flags are still parsed and consumed as usual; only the error on the
+leftovers is suppressed, so those leftovers reach `arguments.rest`.
+
+**The opt-in is per class.** Nested types are not inherited, so opting a parent
+command in does not opt its sub-commands in — declare it again in each command
+that needs it.
+
+**Positional arguments must precede unknown flags.** The parser cannot know the
+arity of a flag it does not know, so it cannot tell whether the token after
+`--profile` is that flag's value or a positional. In this mode positionals are
+therefore only resolved from the region *before* the first unknown flag, and
+anything beyond it is left in `arguments.rest`:
+
+```sh
+$ ./wrapper staging --profile web  # ok: environment == "staging"
+$ ./wrapper --profile web staging  # error: Argument required: environment
+```
+
 ## Arguments
 Arguments can be added to the command. To define a argument use the `define_argument` macro.
 

@@ -70,6 +70,11 @@ abstract class Admiral::Command
         # Skip flags and the `--` separator to reach the next positional, but not
         # negative numbers (a dash followed by a digit), which are real values.
         while (token = command.@argv[index]?) && token.to_s.starts_with?("-") && !(token.to_s =~ /^-\.?\d/) && !pos_only
+          # In passthrough mode every flag-shaped token left here is undefined,
+          # so its arity is unknown: the next token may be its value or a
+          # positional. Refuse to guess — declared positionals must precede
+          # unknown flags, and a missing required one raises in `validate!`.
+          return default if Flags::SETTINGS["allow_undefined_flags"]
           index += 1
           pos_only = command.@argv[index]? == "--"
         end

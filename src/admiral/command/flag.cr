@@ -18,6 +18,11 @@ abstract class Admiral::Command
         is_required: Bool)
       DESCRIPTIONS = {} of String => String
 
+      # Per-class parser settings, populated at compile time by the DSL macros.
+      # Like `SPECS`, this constant belongs to *this* command's nested `Flags`
+      # struct only: sub-commands get their own and never inherit these values.
+      SETTINGS = {"allow_undefined_flags" => false}
+
       macro finished
         def initialize(command : ::Admiral::Command)
           \{% for var, spec in SPECS %}
@@ -43,7 +48,10 @@ abstract class Admiral::Command
               raise Admiral::Error.new("Flag required: --\{{spec[:long].id}}") if @\{{var.id}}.nil?
             \{% end %}
           \{% end %}
-          raise_extra_flags!(command)
+          \{% unless SETTINGS["allow_undefined_flags"] %}
+            raise_extra_flags!(command)
+          \{% end %}
+          self
         end
       end
 
@@ -323,5 +331,55 @@ abstract class Admiral::Command
         @{{var}}{% if required || is_enum %}.not_nil!{% end %}
       end
     end
+  end
+
+  # Disables undefined-flag detection for this command.
+  #
+  # By default a flag-shaped token that no `define_flag` claims raises
+  # `Admiral::Error`. A command that wraps another binary needs the opposite:
+  # unknown flags must survive parsing and be forwarded verbatim. Declaring
+  # `allow_undefined_flags` makes that intent explicit.
+  #
+  # ```
+  # # wrapper.cr
+  # class Wrapper < Admiral::Command
+  #   allow_undefined_flags
+  #
+  #   define_flag config : String, default: "wrapper.yml"
+  #   define_argument environment : String, required: true
+  #
+  #   def run
+  #     # `arguments.rest` holds every unrecognised token, in original order.
+  #     Process.run("docker", arguments.rest, output: :inherit)
+  #   end
+  # end
+  #
+  # Wrapper.run
+  # ```
+  #
+  # ```sh
+  # $ crystal build ./wrapper.cr
+  # $ ./wrapper staging --profile web --progress plain
+  # ```
+  #
+  # Defined flags are still parsed and consumed as usual; only the error on the
+  # leftovers is suppressed, so those leftovers reach `arguments.rest`.
+  #
+  # **The opt-in is per class.** Nested types are not inherited, so opting a
+  # parent command in does not opt its sub-commands in — declare it again in
+  # each command that needs it.
+  #
+  # **Positional arguments must precede unknown flags.** The parser cannot know
+  # the arity of a flag it does not know, so it cannot tell whether the token
+  # after `--profile` is that flag's value or a positional. In this mode
+  # positionals are therefore only resolved from the region *before* the first
+  # unknown flag:
+  #
+  # ```sh
+  # $ ./wrapper staging --profile web  # ok: environment == "staging"
+  # $ ./wrapper --profile web staging  # error: Argument required: environment
+  # ```
+  macro allow_undefined_flags
+    {% Flags::SETTINGS["allow_undefined_flags"] = true %}
   end
 end
